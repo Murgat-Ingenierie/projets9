@@ -42,10 +42,12 @@
 - Création, révocation, nom, dernière utilisation : écran **Paramètres → Jetons d'API** (admins).
 - 401 : jeton absent, inconnu ou révoqué. 403 : portée insuffisante.
 - Les jetons Keycloak de l'interface ne sont **pas** acceptés sur `/api/v1`, et inversement.
-- **HTTPS** : décidé le 2026-12-14. Le nginx frontal (sur le serveur, hors dépôt) **refuse**
-  `/api/v1` en HTTP au lieu de rediriger, et envoie un en-tête HSTS. Raison : avec une simple
-  redirection 301, le jeton part en clair dans la première requête, puis `requests` le renvoie sur
-  HTTPS et l'appel réussit, donc la fuite passe inaperçue.
+- **HTTPS** : appliqué le 2026-12-14 sur l'**Apache frontal** (VPS partagé avec d'autres sites,
+  hors dépôt), dans les seuls virtualhosts de projets9. En HTTP, `/api/v1` répond **403** au lieu
+  d'être redirigé ; en HTTPS, `Strict-Transport-Security: max-age=31536000` (sans
+  `includeSubDomains`). Raison : avec une simple redirection 301, le jeton part en clair dans la
+  première requête, puis `requests` le renvoie sur HTTPS et l'appel réussit, donc la fuite passe
+  inaperçue. Sauvegardes des virtualhosts d'origine : suffixe `.bak-20261214-api-v1`.
 
 ## 3. Ressources — demandé vs réel
 
@@ -151,6 +153,5 @@ Lecture (`read`) :
 ## 8. Décisions
 
 - ✅ Mode brouillon retiré (2026-12-14).
-- ✅ Refus de `/api/v1` en HTTP et HSTS sur le nginx frontal (2026-12-14) — à appliquer sur le
-  serveur, hors dépôt.
+- ✅ Refus de `/api/v1` en HTTP et HSTS sur l'Apache frontal (décidé et appliqué le 2026-12-14).
 - ✅ Colonnes ajoutées sur la tâche : `description`, `intervenant`, `cree_par` (2026-12-14).

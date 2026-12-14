@@ -35,6 +35,13 @@ jobs:
     steps:
       # BatchMode : pas de question interactive — une clé refusée fait échouer
       # le job au lieu de le bloquer jusqu'au timeout.
+      #
+      # Recréation forcée du proxy : c'est une image nginx telle quelle, dont la
+      # config est un template monté en volume FICHIER. `git pull` remplace ce
+      # fichier (nouvel inode) et le conteneur continue de voir l'ancien ; et
+      # `up` ne recrée pas un service dont la définition compose est inchangée.
+      # Un simple `restart` ne suffit donc pas : il garde l'ancien montage.
+      # (Pas d'apostrophe dans le script ci-dessous : il est entre quotes simples.)
       - name: Mettre à jour et reconstruire (sur le serveur)
         run: |
           ssh -o BatchMode=yes -o ConnectTimeout=10 projets9 '
@@ -44,6 +51,7 @@ jobs:
             git checkout -q main
             git pull --ff-only origin main
             docker compose up -d --build
+            docker compose up -d --force-recreate --no-deps proxy
             docker image prune -f >/dev/null
             echo "déployé : $(git rev-parse --short HEAD)"
           '
