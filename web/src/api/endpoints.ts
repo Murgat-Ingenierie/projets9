@@ -1,4 +1,6 @@
 import type {
+  ApiJournalEntry,
+  ApiToken,
   BackupFile,
   Dependency,
   Epic,
@@ -177,6 +179,20 @@ export const backups = {
   list: () => api<BackupFile[]>("/api/backups"),
   request: () =>
     api<{ demande: boolean; detail: string }>("/api/backups", { method: "POST" }),
+};
+
+// Jetons d'API des agents (/api/v1) et journal de leurs écritures — admins.
+export const apiTokens = {
+  list: () => api<ApiToken[]>("/api/api-tokens"),
+  /** Seule réponse qui porte le jeton en clair : à montrer une fois, jamais stocker. */
+  create: (data: { nom: string; ecriture: boolean }) =>
+    api<ApiToken & { jeton: string }>("/api/api-tokens", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  /** Révoque sans supprimer : la ligne reste, datée. */
+  revoke: (id: number) => api<void>(`/api/api-tokens/${id}`, { method: "DELETE" }),
+  journal: () => api<ApiJournalEntry[]>("/api/api-tokens/journal"),
 };
 
 // Import du classeur source (SPEC §4, écran Paramètres). Remplace le script CLI :

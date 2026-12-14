@@ -27,6 +27,19 @@ test("sans équipe : une seule écriture, la tâche", async ({ page }) => {
   expect(poste(calls, "/api/tache-equipe")).toBeUndefined();
 });
 
+test("intervenant et description partent avec la tâche ; vidés, ils valent null", async ({ page }) => {
+  const calls = await nouvelleTache(page);
+  await page.getByLabel("Intervenant").fill("HTI ELEC");
+  await page.getByLabel("Description").fill("brouillon de texte");
+  await page.getByLabel("Description").fill("");
+  await page.getByRole("button", { name: "Créer" }).click();
+
+  await expect.poll(() => poste(calls, "/api/tasks")).toBeTruthy();
+  // null et non "" : une description effacée doit redevenir une absence de
+  // description, comme pour une tâche qui n'en a jamais eu.
+  expect(poste(calls, "/api/tasks")!.body).toMatchObject({ intervenant: "HTI ELEC", description: null });
+});
+
 test("avec équipe : la tâche puis l'allocation, qui reprend son identifiant", async ({ page }) => {
   const calls = await nouvelleTache(page);
   await page.getByLabel(/Équipe/).selectOption("1");

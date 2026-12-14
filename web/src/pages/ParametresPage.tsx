@@ -1,4 +1,4 @@
-// Paramètres — deux opérations d'administration (SPEC §4, écran 11).
+// Paramètres — opérations d'administration (SPEC §4, écran 11).
 //
 // **Import du classeur** : remplace `scripts/import_data.py` comme chemin
 // nominal. Le script s'authentifiait sur le login maison, retiré avec Keycloak ;
@@ -10,10 +10,14 @@
 // téléchargement — servir un dump depuis l'application serait un chemin
 // d'exfiltration complet de la base. La restauration reste en ligne de commande
 // (docs/RESTORE.md).
+//
+// **Jetons d'API** : accès des agents à /api/v1 et journal de leurs écritures
+// (composant `JetonsApi`, cf. docs/API_V1.md).
 
 import { useEffect, useState } from "react";
 import { backups, imports, type RapportImport } from "../api/endpoints";
 import { ErrorBanner } from "../components/ErrorBanner";
+import { JetonsApi } from "../components/JetonsApi";
 import type { BackupFile } from "../types";
 
 /** 12 345 678 → « 11,8 Mo ». */
@@ -206,6 +210,8 @@ export default function ParametresPage() {
         documentée dans <code>docs/RESTORE.md</code>. Les sauvegardes ne sont pas
         téléchargeables ici — un dump contient l'intégralité de la base.
       </p>
+
+      <JetonsApi />
     </>
   );
 }

@@ -89,6 +89,9 @@ ni authentification. Les deux notions ne sont pas reliées dans le modèle.
 | `date_fin` | date | obligatoire |
 | `responsable_id` | int | FK → User, optionnel |
 | `statut` | enum | `ouvert` \| `archive` (binaire « pas fini » / « fini ») |
+| `description` | text | optionnel (migration 0015) |
+| `intervenant` | str(200) | optionnel, texte libre : entreprise ou corps de métier (HTI ELEC, Enedis…). **Pas** une équipe (0015) |
+| `cree_par` | str(120) | nom de l'auteur (compte ou jeton d'API) **copié** à la création, posé par le serveur ; nul avant 0015 |
 
 #### Jalon
 | Champ | Type | Notes |
@@ -336,7 +339,18 @@ sont des états que la base ne doit pas pouvoir atteindre.
 
 | ID | Énoncé |
 |---|---|
-| INV-21 | Toute mutation (create/update/delete) met à jour `updated_at` et `updated_by` sur l'entité concernée. |
+| INV-21 | Toute mutation (create/update/delete) met à jour `updated_at` et `updated_by` sur l'entité concernée. *Révisé le 2026-12-14 :* `updated_by` est nul pour une écriture faite par un jeton d'API (un jeton n'est pas un compte) ; l'attribution est alors dans le journal de l'API (INV-API-3). |
+
+### API des agents (`/api/v1`, cf. [API_V1.md](API_V1.md))
+
+| ID | Énoncé |
+|---|---|
+| INV-API-1 | Un jeton d'API n'est stocké que haché. Absent, inconnu ou révoqué ⇒ 401 ; portée `write` manquante pour écrire ⇒ 403. |
+| INV-API-2 | Une écriture par jeton est soumise aux mêmes invariants, avec les mêmes codes, que la même écriture faite dans l'interface. |
+| INV-API-3 | Toute écriture réussie par jeton laisse une entrée de journal immuable : nom du jeton (copié), action, entité, valeurs avant et après, date. |
+
+Ces invariants n'ont pas de code d'erreur propre (un refus d'authentification est un 401/403
+nu) : ils sont couverts par `tests/test_api_v1.py`.
 
 ## 4. Interface utilisateur
 
