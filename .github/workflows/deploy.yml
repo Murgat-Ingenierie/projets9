@@ -35,6 +35,12 @@ jobs:
     steps:
       # BatchMode : pas de question interactive — une clé refusée fait échouer
       # le job au lieu de le bloquer jusqu'au timeout.
+      #
+      # `restart proxy` : le proxy est une image nginx telle quelle, dont la
+      # config est un template monté en volume, lu SEULEMENT au démarrage. Or
+      # `up` ne recrée pas un service dont la définition compose est inchangée :
+      # sans ce redémarrage, un changement de docker/proxy/ ne serait jamais servi.
+      # (Pas d'apostrophe dans le script ci-dessous : il est entre quotes simples.)
       - name: Mettre à jour et reconstruire (sur le serveur)
         run: |
           ssh -o BatchMode=yes -o ConnectTimeout=10 projets9 '
@@ -44,6 +50,7 @@ jobs:
             git checkout -q main
             git pull --ff-only origin main
             docker compose up -d --build
+            docker compose restart proxy
             docker image prune -f >/dev/null
             echo "déployé : $(git rev-parse --short HEAD)"
           '
