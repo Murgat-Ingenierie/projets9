@@ -3,10 +3,12 @@ import logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app import v1
 from app.auth.oidc import issuer, keycloak_configure
 from app.config import settings
 from app.routes import (
     activites,
+    api_tokens,
     backups,
     claude,
     dependencies,
@@ -73,6 +75,9 @@ app.include_router(tache_equipe.router)
 app.include_router(todos.router)
 app.include_router(activites.router)
 app.include_router(claude.router)
+app.include_router(api_tokens.router)
+# API des agents : sa propre doc (/api/v1/docs) et ses jetons, cf. app/v1.py.
+app.mount("/api/v1", v1.app)
 
 
 @app.get("/api/health")

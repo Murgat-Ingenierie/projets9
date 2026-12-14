@@ -50,6 +50,11 @@ export interface Task {
   date_fin: string;
   responsable_id: number | null;
   statut: TaskStatus;
+  description: string | null;
+  /** Entreprise ou corps de métier (HTI ELEC, Enedis…). Texte libre, pas une équipe. */
+  intervenant: string | null;
+  /** Nom de l'auteur copié à la création (compte ou jeton d'API), posé par le serveur. */
+  cree_par: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -137,4 +142,28 @@ export interface BackupFile {
   taille_octets: number;
   /** ISO-8601 UTC. */
   date: string;
+}
+
+/** Jeton d'accès à /api/v1 (agents). Le jeton en clair n'existe que dans la
+ *  réponse de création — jamais dans la liste. */
+export interface ApiToken {
+  id: number;
+  nom: string;
+  /** false = portée `read`, true = `write` (lecture comprise). */
+  ecriture: boolean;
+  created_at: string;
+  derniere_utilisation: string | null;
+  revoque_le: string | null;
+}
+
+export interface ApiJournalEntry {
+  id: number;
+  jeton_id: number | null;
+  jeton_nom: string;
+  action: "creation" | "modification" | "suppression";
+  entite: "tache" | "dependance";
+  entite_id: number;
+  avant: Record<string, unknown> | null;
+  apres: Record<string, unknown> | null;
+  created_at: string;
 }

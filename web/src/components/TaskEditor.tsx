@@ -127,6 +127,7 @@ export function TaskEditor({
   return (
     <>
       <ErrorBanner error={err} />
+      {isEdit && draft.cree_par && <p className="muted">Créée par {draft.cree_par}</p>}
       <form className="form" onSubmit={save} style={formStyle}>
         <TaskFormFields
           draft={draft}

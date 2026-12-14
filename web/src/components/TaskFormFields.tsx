@@ -56,6 +56,23 @@ export function TaskFormFields({ draft, setDraft, allocation }: Props) {
         value={draft.responsable_id ?? null}
         onChange={(id) => setDraft({ ...draft, responsable_id: id })}
       />
+      {/* Texte libre, PAS une équipe : une équipe est un pot de capacité interne
+          et exige des heures. Vide → null, comme une tâche qui n'en a jamais eu. */}
+      <label htmlFor={`${id}-intervenant`}>Intervenant</label>
+      <input
+        id={`${id}-intervenant`}
+        maxLength={200}
+        placeholder="Entreprise ou corps de métier"
+        value={draft.intervenant ?? ""}
+        onChange={(e) => setDraft({ ...draft, intervenant: e.target.value || null })}
+      />
+      <label htmlFor={`${id}-description`}>Description</label>
+      <textarea
+        id={`${id}-description`}
+        rows={2}
+        value={draft.description ?? ""}
+        onChange={(e) => setDraft({ ...draft, description: e.target.value || null })}
+      />
       {allocation && (
         <>
           <label htmlFor={`${id}-equipe`}>Équipe (facultatif)</label>

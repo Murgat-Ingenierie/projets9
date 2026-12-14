@@ -48,6 +48,7 @@ from app.auth.deps import get_current_user
 from app.database import Base, get_db
 from app.main import app as fastapi_app
 from app.models.user import User, UserRole
+from app.v1 import app as v1_app
 
 ADMIN_EMAIL = "admin@test.local"
 
@@ -108,10 +109,13 @@ def client(session_factory: sessionmaker[Session]) -> Generator[TestClient, None
             db.close()
 
     fastapi_app.dependency_overrides[get_db] = _get_db
+    # Sous-application montée sur /api/v1 : elle a ses propres surcharges.
+    v1_app.dependency_overrides[get_db] = _get_db
     fastapi_app.dependency_overrides[get_current_user] = _resout_utilisateur
     with TestClient(fastapi_app) as c:
         yield c
     fastapi_app.dependency_overrides.clear()
+    v1_app.dependency_overrides.clear()
 
 
 @dataclass

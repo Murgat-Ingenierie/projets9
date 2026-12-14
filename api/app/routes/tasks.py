@@ -57,7 +57,7 @@ def create_task(
     db: Session = Depends(get_db),
     me: User = Depends(get_current_user),
 ) -> Task:
-    t = Task(**payload.model_dump(), updated_by_id=me.id)
+    t = Task(**payload.model_dump(), updated_by_id=me.id, cree_par=me.nom)
     _validate(t, db)
     db.add(t)
     db.commit()

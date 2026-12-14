@@ -639,6 +639,15 @@ dl.kv dd textarea {
   box-shadow: var(--md-elev-1);
 }
 
+/* Jeton d'API affiché une seule fois (Paramètres) : même gabarit, ton d'alerte. */
+.jeton-en-clair {
+  background: var(--md-warning-light);
+  padding: 12px 16px;
+  border-radius: var(--md-radius-sm);
+  border-left: 4px solid var(--md-warning);
+  box-shadow: var(--md-elev-1);
+}
+
 /* =============================================================
    Page de connexion
    ============================================================= */

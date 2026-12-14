@@ -1,7 +1,7 @@
 import enum
 from datetime import date
 
-from sqlalchemy import Date, Enum, ForeignKey, Integer, String
+from sqlalchemy import Date, Enum, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base, TimestampMixin
@@ -29,5 +29,14 @@ class Task(Base, TimestampMixin):
         Enum(TaskStatus, name="task_status"), nullable=False, default=TaskStatus.ouvert
     )
     updated_by_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # Entreprise ou corps de métier qui réalise (HTI ELEC, Enedis, maçon…). Texte
+    # libre, PAS une équipe : les équipes sont des pots de capacité interne, et
+    # rattacher une équipe impose des heures que l'on ne connaît pas (migration 0015).
+    intervenant: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    # COPIE du nom de l'auteur (compte, ou jeton d'API) à la création, comme
+    # `task_activites.auteur_nom` : renommer ou révoquer ensuite ne réécrit pas
+    # l'histoire. Nul pour les tâches antérieures à la migration 0015.
+    cree_par: Mapped[str | None] = mapped_column(String(120), nullable=True)
 
     project = relationship("Project", back_populates="tasks")
